@@ -204,13 +204,13 @@ export function CommitteePage({ id }: { id: string }) {
       <h2>{t.committee.allTurns}</h2>
       <div className="page scroll" tabIndex={0} role="region" aria-label={t.committee.allTurns}>
         <table>
-          <thead><tr><th>{t.committee.turn}</th><th>{t.committee.member}</th><th>{t.committee.date}</th><th>{t.committee.paidIn}</th><th>{t.committee.position}</th></tr></thead>
+          <thead><tr><th>{t.committee.turn}</th><th>{t.committee.member}</th><th>{t.committee.paidIn}</th><th>{t.committee.position}</th></tr></thead>
           <tbody>
             {c.members.map((m, i) => (
               <tr key={m.id} aria-current={!c.finished && m.id === receiver.id ? "step" : undefined}>
                 <td>{m.turn}</td>
-                <th scope="row"><bdi>{m.name}</bdi>{m.isSelf && <small> ({t.committeeForm.you})</small>}</th>
-                <td>{date(c.rounds[i]!.dueOn)}{c.rounds[i]!.paidOutOn && <small className="good"> {t.committee.received}</small>}</td>
+                <th scope="row"><bdi>{m.name}</bdi>{m.isSelf && <small> ({t.committeeForm.you})</small>}<br />
+                  <small>{date(c.rounds[i]!.dueOn)}{c.rounds[i]!.paidOutOn && <span className="good"> {t.committee.received}</span>}</small></th>
                 <td><Money minor={m.paidInMinor} currency={c.currency} /></td>
                 <td className={m.positionMinor < 0 ? "out" : m.positionMinor > 0 ? "in" : undefined}><Money sign minor={m.positionMinor} currency={c.currency} /></td>
               </tr>
