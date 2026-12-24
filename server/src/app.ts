@@ -2,7 +2,8 @@ import express, { type Express } from "express";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { checkLogin, currentUser, endSession, hashPassword, rateLimit, requireUser, startSession, verifyPassword, type User } from "./auth.ts";
-import { one, run, type Db } from "./db.ts";
+import { all, one, run, type Db } from "./db.ts";
+import { committeeRoutes } from "./committees.ts";
 import { AppError, errorHandler, notFound } from "./errors.ts";
 import { goalRoutes } from "./goals.ts";
 import * as v from "./validation.ts";
@@ -103,7 +104,25 @@ export function createApp(db: Db, options: AppOptions = {}): Express {
     res.status(204).end();
   });
 
+  /** Her data is hers: everything we hold about her, in one readable file. */
+  app.get("/api/me/export", (_req, res) => {
+    const u = currentUser(res);
+    const mine = (table: string) =>
+      all(db, `SELECT t.* FROM ${table} t JOIN committees c ON c.id = t.committee_id WHERE c.user_id = ?`, u.id);
+    res.attachment("herledger-export.json").json({
+      note: "Amounts ending in _minor are in hundredths: 150000 means 1500.00",
+      account: publicUser(u),
+      goals: all(db, "SELECT * FROM goals WHERE user_id = ?", u.id),
+      entries: all(db, "SELECT e.* FROM entries e JOIN goals g ON g.id = e.goal_id WHERE g.user_id = ?", u.id),
+      committees: all(db, "SELECT * FROM committees WHERE user_id = ?", u.id),
+      members: mine("members"),
+      payments: mine("payments"),
+      payouts: mine("payouts"),
+    });
+  });
+
   app.use("/api", goalRoutes(db));
+  app.use("/api", committeeRoutes(db));
 
   app.use("/api", () => {
     throw notFound();
