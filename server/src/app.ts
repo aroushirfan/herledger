@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { checkLogin, currentUser, endSession, hashPassword, rateLimit, requireUser, startSession, verifyPassword, type User } from "./auth.ts";
 import { one, run, type Db } from "./db.ts";
 import { AppError, errorHandler, notFound } from "./errors.ts";
+import { goalRoutes } from "./goals.ts";
 import * as v from "./validation.ts";
 
 export interface AppOptions {
@@ -101,6 +102,8 @@ export function createApp(db: Db, options: AppOptions = {}): Express {
     res.clearCookie("sid", { path: "/" });
     res.status(204).end();
   });
+
+  app.use("/api", goalRoutes(db));
 
   app.use("/api", () => {
     throw notFound();
