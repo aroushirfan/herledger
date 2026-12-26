@@ -1,82 +1,44 @@
 # HerLedger
 
-A private savings book for women, with a tracker for the family committee (kameti, BC, ROSCA). In English and Urdu.
+A private savings notebook for women, in English and Urdu.
 
-![The committee page: a circle of eight turns, who has paid this round, and where everyone stands](docs/committee.png)
+![Two savings goals and how far along they are](docs/goals.png)
 
-Many women in South Asia save small amounts out of sight, and save together in committees: everyone pays the same sum each month, and each month one person takes the whole pot. The record is often a notebook or a group chat. HerLedger is that notebook, with the arithmetic done.
+## The problem
+Many women in South Asia save a little money quietly. They also save in groups called committees. Everyone pays the same amount each month, and each month one person gets all of it. This is often written in a notebook or a group chat, and it gets confusing.
 
-It only keeps the record. **It never holds or moves money.**
-
-| Savings goal | Urdu on a phone |
-|---|---|
-| ![Goal page with a balance chart and a ruled ledger](docs/goal.png) | ![The savings page in Urdu, right to left](docs/goals-urdu-phone.png) |
+HerLedger is that notebook, and it does the counting for you. **It only writes things down. It never holds or moves money.**
 
 ## What it does
+- **Savings goals.** It tells you how much to save each week to get there in time.
+- **Committees.** It shows whose turn it is, who has paid and who has not.
+- **A ready message** to remind the group who still has to pay.
+- **Privacy on a shared phone.** Hide all amounts, or press "Leave quickly" to log out and open a weather page.
+- **Your data is yours.** Download everything, or delete it all.
 
-- **Goals** with an optional date. It works out how much to put aside each week to get there.
-- **A ledger that is never edited.** Undo adds a second line that cancels the first, so the history stays honest.
-- **Streaks** for weeks in a row with a deposit. The current week does not count against you until it is over.
-- **Committees** with turn order or a random draw, who has paid, whose turn it is, trading turns, and each member's position: who is ahead and who still owes.
-- **A reminder to paste** into the group chat, naming who still has to pay.
-- **English and Urdu**, with a full right-to-left layout.
-- **For a phone that others can see:** hide every amount, or leave quickly (logs out and opens a weather page).
-- **Your data is yours:** download everything as JSON, or delete the account and all of its records.
+| A committee | In Urdu on a phone |
+|---|---|
+| ![A circle of eight turns, and who has paid](docs/committee.png) | ![The savings page in Urdu](docs/goals-urdu-phone.png) |
 
-## Run it
-
-You need Node 24 or newer. There is no database to install.
+## Try it
+You need [Node.js](https://nodejs.org) 24 or newer. Open a terminal in this folder and paste these lines one by one.
 
 ```
 npm install
 npm run build
-npm run seed     # optional demo account, prints the login
-npm start        # http://127.0.0.1:4310
+npm run seed
+npm start
 ```
 
-For development, run `npm run dev:api` and `npm run dev:web` in two terminals and open http://127.0.0.1:4311.
+Then open http://127.0.0.1:4310. The third line makes a demo account and shows you its login.
 
-| Setting | Default | Meaning |
-|---|---|---|
-| `PORT`, `HOST` | `4310`, `127.0.0.1` | Where the server listens |
-| `DB_PATH` | `data/herledger.db` | The database file |
-| `SECURE_COOKIES` | off | Set it to `true` when serving over HTTPS |
+## Is it finished?
+It works on one computer. Before real people use it, these things are left:
+- A native speaker should check the Urdu, because AI helped to write it.
+- No real users have tried it yet.
+- It is not online, and there is no "forgot password".
+- The saved data is not locked with a code, so whoever runs the program can read it.
 
-## Tests
+More for developers is in [docs/DETAILS.md](docs/DETAILS.md).
 
-```
-npm run check       # types, unit and API tests, build
-npm run test:e2e    # five browser tests on a throwaway database (needs a build, and once: npx playwright install chromium)
-```
-
-## How it is built
-
-React 19 and Vite, Express 5, SQLite through Node's own `node:sqlite` module (still marked as not final by Node), TypeScript everywhere. Node runs the TypeScript directly, so the server has no build step.
-
-```
-shared/   money and dates, used by both sides
-server/   ledger.ts and committee.ts hold the rules with no database in them;
-          goals.ts and committees.ts connect them to the API
-client/   the screens, en.ts and ur.ts hold every text
-e2e/      browser tests
-```
-
-Decisions worth knowing:
-
-- **Money is whole paisa or cents.** 0.1 + 0.2 is not 0.3 in floating point. "1.500" is refused, because it means 1500 to some people and 1.5 to others.
-- **No day may end below zero.** Checking only today's balance would let a withdrawal dated last month slip through.
-- **Pressing save twice saves once.** Each entry carries an id made in the browser, and the database accepts it only once per goal.
-- **Passwords** are hashed with scrypt. The session token sits in an HttpOnly, SameSite=Strict cookie, and the database holds only its hash.
-- **Every query is tied to the logged-in user.** Someone else's goal gives the same 404 as one that does not exist.
-
-## Known limits
-
-- The database file is **not encrypted**. Whoever runs the server can read it.
-- "Leave quickly" cannot clear the browser history. The app says so.
-- Signing up with a used email says that it is taken, so a stranger could learn that an account exists.
-- There is no password reset, because there is no email sending. The login limit is kept in memory, so it works for one server process.
-- A committee is kept by one person. Members do not have their own logins.
-- The Urdu was written with AI help and still needs a careful read by a native speaker.
-- It has not been tried by real users yet, and it is not deployed. There is no Dockerfile, because I could not test one.
-
-Started in December 2026 and built with Claude Code.
+Built in December 2026 with Claude Code.
